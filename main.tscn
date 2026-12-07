@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://jtqi78xak1re"]
+
+[ext_resource type="Script" uid="uid://dgs4hxtjc1jbp" path="res://main.gd" id="1"]
+
+[node name="VoidCourier" type="Node3D"]
+script = ExtResource("1")
