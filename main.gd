@@ -120,7 +120,8 @@ var start_screen: Control
 var pause_button: Button
 var pause_screen: ColorRect
 var resume_button: Button
-var pause_ability_picker: OptionButton
+var pause_characters: HBoxContainer
+var locked_portrait: Texture2D
 var overlay: CenterContainer
 var title_label: Label
 var detail_label: Label
@@ -759,49 +760,53 @@ func update_courier_gear() -> void:
 	courier_gear = Node3D.new()
 	robot.add_child(courier_gear)
 	var gear_type := courier_family(current_courier)
-	robot.position.y = 0.12 if gear_type == 1 else 0.0
+	robot.position.y = 0.12 if gear_type == SPEED_COURIER else 0.0
+	build_courier_gear(courier_gear, gear_type, courier_paint)
+
+
+func build_courier_gear(gear: Node3D, gear_type: int, suit_paint: Material) -> void:
 	match gear_type:
 		1:
 			var maple := material(Color("#ad784a"))
-			rounded(courier_gear, Vector3(0.49, 0.058, 0.96), Vector3(0, -0.022, 0), maple)
-			rounded(courier_gear, Vector3(0.46, 0.028, 0.90), Vector3(0, -0.006, 0), dark)
+			rounded(gear, Vector3(0.49, 0.058, 0.96), Vector3(0, -0.022, 0), maple)
+			rounded(gear, Vector3(0.46, 0.028, 0.90), Vector3(0, -0.006, 0), dark)
 			for axle in [-1, 1]:
-				box(courier_gear, Vector3(0.46, 0.035, 0.045), Vector3(0, -0.065, axle * 0.29), sector_metal)
+				box(gear, Vector3(0.46, 0.035, 0.045), Vector3(0, -0.065, axle * 0.29), sector_metal)
 				for side in [-1, 1]:
 					var wheel_at := Vector3(side * 0.225, -0.067, axle * 0.29)
-					var wheel := gear_cylinder(0.054, 0.059, 0.074, wheel_at, courier_paint)
+					var wheel := gear_cylinder(gear, 0.054, 0.059, 0.074, wheel_at, suit_paint)
 					wheel.rotation.z = PI * 0.5
-					var hub := gear_cylinder(0.023, 0.023, 0.01, wheel_at + Vector3(side * 0.038, 0, 0), sector_metal)
+					var hub := gear_cylinder(gear, 0.023, 0.023, 0.01, wheel_at + Vector3(side * 0.038, 0, 0), sector_metal)
 					hub.rotation.z = PI * 0.5
 		2:
-			build_kite_gear()
+			build_kite_gear(gear)
 		3:
 			for side in [-1, 1]:
 				var center := Vector3(side * 0.15, 0.18, 0.025)
-				rounded(courier_gear, Vector3(0.27, 0.17, 0.29), center, sector_metal)
-				rounded(courier_gear, Vector3(0.20, 0.09, 0.30), center + Vector3(0, 0.052, 0), dark)
+				rounded(gear, Vector3(0.27, 0.17, 0.29), center, sector_metal)
+				rounded(gear, Vector3(0.20, 0.09, 0.30), center + Vector3(0, 0.052, 0), dark)
 				for rivet in [-1, 1]:
-					rounded(courier_gear, Vector3.ONE * 0.039,
+					rounded(gear, Vector3.ONE * 0.039,
 						center + Vector3(rivet * 0.065, 0.038, 0.13), gold)
 		4:
 			for side in [-1, 1]:
 				var pod := Vector3(side * 0.26, 0.64, 0.29)
-				gear_cylinder(0.071, 0.088, 0.31, pod, sector_metal)
-				rounded(courier_gear, Vector3(0.14, 0.14, 0.14), pod + Vector3.UP * 0.15, courier_paint)
-				gear_cylinder(0.066, 0.096, 0.10, pod + Vector3.DOWN * 0.19, dark)
-				gear_cylinder(0.042, 0.042, 0.018, pod + Vector3.DOWN * 0.25, gold)
+				gear_cylinder(gear, 0.071, 0.088, 0.31, pod, sector_metal)
+				rounded(gear, Vector3(0.14, 0.14, 0.14), pod + Vector3.UP * 0.15, suit_paint)
+				gear_cylinder(gear, 0.066, 0.096, 0.10, pod + Vector3.DOWN * 0.19, dark)
+				gear_cylinder(gear, 0.042, 0.042, 0.018, pod + Vector3.DOWN * 0.25, gold)
 		5:
 			for side in [-1, 1]:
-				var spar := rounded(courier_gear, Vector3(0.53, 0.045, 0.14),
+				var spar := rounded(gear, Vector3(0.53, 0.045, 0.14),
 					Vector3(side * 0.32, 0.62, 0.25), sector_metal)
 				spar.rotation.y = side * 0.4
-				var fin := rounded(courier_gear, Vector3(0.43, 0.038, 0.30),
+				var fin := rounded(gear, Vector3(0.43, 0.038, 0.30),
 					Vector3(side * 0.35, 0.62, 0.34), teal)
 				fin.rotation.y = side * 0.52
-	outline_character(courier_gear)
+	outline_character(gear)
 
 
-func gear_cylinder(top_radius: float, bottom_radius: float, length: float,
+func gear_cylinder(gear: Node3D, top_radius: float, bottom_radius: float, length: float,
 		at: Vector3, paint: Material) -> MeshInstance3D:
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = top_radius
@@ -811,12 +816,12 @@ func gear_cylinder(top_radius: float, bottom_radius: float, length: float,
 	var part := MeshInstance3D.new()
 	part.mesh = mesh
 	part.material_override = paint
-	courier_gear.add_child(part)
+	gear.add_child(part)
 	part.position = at
 	return part
 
 
-func build_kite_gear() -> void:
+func build_kite_gear(gear: Node3D) -> void:
 	var tip := Vector3(0, 1.89, 0.52)
 	var tail := Vector3(0, 0.92, 0.69)
 	var spine := Vector3(0, 1.48, 0.43)
@@ -832,10 +837,10 @@ func build_kite_gear() -> void:
 		var fabric := material(Color("#a098ea") if side < 0 else Color("#685ac6"))
 		fabric.cull_mode = BaseMaterial3D.CULL_DISABLED
 		canvas.material_override = fabric
-		courier_gear.add_child(canvas)
+		gear.add_child(canvas)
 		for attachment in [tip, tail, Vector3(side * 0.22, 0.72, 0.23)]:
 			var segment: Vector3 = attachment - wingtip
-			var cord := gear_cylinder(0.009, 0.009, segment.length(), (attachment + wingtip) * 0.5, dark)
+			var cord := gear_cylinder(gear, 0.009, 0.009, segment.length(), (attachment + wingtip) * 0.5, dark)
 			cord.quaternion = Quaternion(Vector3.UP, segment.normalized())
 
 
@@ -978,11 +983,6 @@ func build_pause_controls(screen: Control) -> void:
 	actions.add_theme_constant_override("separation", 12)
 	center.add_child(actions)
 	actions.add_child(make_label("Paused", 38, Color.WHITE))
-	actions.add_child(make_label("Ability", 18, Color.WHITE))
-	pause_ability_picker = OptionButton.new()
-	pause_ability_picker.custom_minimum_size.y = 40
-	pause_ability_picker.item_selected.connect(select_paused_ability)
-	actions.add_child(pause_ability_picker)
 	resume_button = Button.new()
 	resume_button.text = "Resume"
 	resume_button.custom_minimum_size.y = 44
@@ -993,6 +993,28 @@ func build_pause_controls(screen: Control) -> void:
 	menu_button.custom_minimum_size.y = 44
 	menu_button.pressed.connect(return_to_title)
 	actions.add_child(menu_button)
+
+	var scroll := ScrollContainer.new()
+	pause_screen.add_child(scroll)
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	scroll.offset_left = 20
+	scroll.offset_right = -20
+	scroll.offset_top = -164
+	scroll.offset_bottom = -18
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var row := CenterContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(row)
+	pause_characters = HBoxContainer.new()
+	pause_characters.add_theme_constant_override("separation", 8)
+	row.add_child(pause_characters)
+	var lock := Image.create(86, 92, false, Image.FORMAT_RGBA8)
+	lock.fill(Color("#090b12"))
+	lock.fill_rect(Rect2i(34, 31, 18, 22), Color("#81899c"))
+	lock.fill_rect(Rect2i(38, 35, 10, 15), Color("#090b12"))
+	lock.fill_rect(Rect2i(30, 45, 26, 21), Color("#a5aec0"))
+	lock.fill_rect(Rect2i(41, 51, 4, 9), Color("#242a39"))
+	locked_portrait = ImageTexture.create_from_image(lock)
 	pause_screen.hide()
 
 
@@ -1000,24 +1022,77 @@ func pause_run() -> void:
 	if state != State.RUNNING:
 		return
 	state = State.PAUSED
-	pause_ability_picker.clear()
-	var required := required_courier(level)
-	for courier in range(unlocked_courier + 1):
-		if courier_available(courier) and (required == 0 or courier == required):
-			pause_ability_picker.add_item(courier_name(courier), courier)
-			pause_ability_picker.set_item_tooltip(pause_ability_picker.item_count - 1, courier_description(courier))
-	pause_ability_picker.select(pause_ability_picker.get_item_index(current_courier))
-	pause_ability_picker.disabled = pause_ability_picker.item_count < 2
+	build_pause_characters()
 	pause_screen.show()
 	resume_button.grab_focus()
 	pause_button.hide()
 
 
-func select_paused_ability(index: int) -> void:
+func build_pause_characters() -> void:
+	for card in pause_characters.get_children():
+		pause_characters.remove_child(card)
+		card.queue_free()
+	var required := required_courier(level)
+	for courier in range(maxi(COURIERS.size(), unlocked_courier + 1)):
+		var card := Button.new()
+		card.custom_minimum_size = Vector2(104, 125)
+		card.text = courier_name(courier)
+		card.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		card.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		card.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		card.toggle_mode = true
+		card.set_meta("courier", courier)
+		pause_characters.add_child(card)
+		var available := courier <= unlocked_courier and courier_available(courier)
+		card.disabled = not available or (required != 0 and courier != required)
+		card.icon = build_courier_portrait(card, courier) if available else locked_portrait
+		card.tooltip_text = courier_description(courier) if available else "%s is locked" % courier_name(courier)
+		card.set_pressed_no_signal(courier == current_courier)
+		card.pressed.connect(select_paused_ability.bind(courier))
+
+
+func build_courier_portrait(card: Button, courier: int) -> Texture2D:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(86, 92)
+	viewport.own_world_3d = true
+	viewport.transparent_bg = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	card.add_child(viewport)
+	var pose := Node3D.new()
+	viewport.add_child(pose)
+	var suit := standard_suit.duplicate() as Node3D
+	pose.add_child(suit)
+	suit.show()
+	var preview_paint := courier_paint.duplicate() as StandardMaterial3D
+	preview_paint.albedo_color = Color(courier_power(courier)[5])
+	for mesh in suit.find_children("*", "MeshInstance3D", true, false):
+		if mesh.material_override == courier_paint:
+			mesh.material_override = preview_paint
+	var gear := Node3D.new()
+	pose.add_child(gear)
+	var family := courier_family(courier)
+	pose.position.y = 0.12 if family == SPEED_COURIER else 0.0
+	build_courier_gear(gear, family, preview_paint)
+	var light := DirectionalLight3D.new()
+	viewport.add_child(light)
+	light.rotation_degrees = Vector3(-35, -145, 0)
+	var camera_preview := Camera3D.new()
+	viewport.add_child(camera_preview)
+	camera_preview.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera_preview.size = 2.18
+	camera_preview.position = Vector3(1.55, 1.35, -3.1)
+	camera_preview.look_at(Vector3(0, 0.9, 0))
+	camera_preview.current = true
+	return viewport.get_texture()
+
+
+func select_paused_ability(courier: int) -> void:
 	if state != State.PAUSED:
 		return
-	var courier := pause_ability_picker.get_item_id(index)
-	if courier == current_courier:
+	var changed := courier != current_courier
+	for card in pause_characters.get_children():
+		card.set_pressed_no_signal(card.get_meta("courier") == courier)
+	if not changed:
 		return
 	select_courier(courier)
 	if courier == 0:
@@ -1935,7 +2010,12 @@ func spawn_pickup(tiles: Array[Tile], row: int) -> void:
 func pickup_modifier(key: String) -> float:
 	if active_pickup < 0:
 		return 1.0
-	return float(PowerPickup.EFFECTS[active_pickup].get(key, 1.0))
+	var effect: Dictionary = PowerPickup.EFFECTS[active_pickup]
+	var multiplier := float(effect.get(key, 1.0))
+	if active_pickup == PowerPickup.BOOST_PAD and key == "speed":
+		var remaining := clampf(pickup_time_left / float(effect["duration"]), 0.0, 1.0)
+		return lerpf(1.0, multiplier, remaining * remaining)
+	return multiplier
 
 
 func clear_pickup() -> void:

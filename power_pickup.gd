@@ -7,7 +7,7 @@ const AIR_BRAKE := 3
 const JUMP_LOCK := 4
 
 const EFFECTS := [
-	{"name": "Boost", "duration": 6.0, "speed": 1.28, "color": Color("#64f3d0")},
+	{"name": "Boost", "duration": 2.0, "speed": 1.85, "color": Color("#64f3d0")},
 	{"name": "Spring", "duration": 3.8, "jump": 1.27, "color": Color("#b9f985")},
 	{"name": "Grip", "duration": 4.0, "steering": 1.55, "color": Color("#8bdefa")},
 	{"name": "Air Brake", "duration": 2.7, "speed": 0.67, "color": Color("#ff956b")},
