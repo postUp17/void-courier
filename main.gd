@@ -1057,6 +1057,21 @@ func build_pause_characters() -> void:
 		card.pressed.connect(select_paused_ability.bind(courier))
 
 
+func active_portrait_model() -> Node3D:
+	match visual_theme:
+		VisualTheme.OUTER_SECTOR:
+			return vader_model if dark_side else anakin_model
+		VisualTheme.WOODLAND:
+			return woodland.spellcaster if royal_character else woodland.ranger
+		VisualTheme.ALIEN:
+			return alien.forms[alien_form]
+		VisualTheme.STORYBOOK:
+			return storybook.models[storybook_character]
+		VisualTheme.MOOGIE:
+			return moogie.models[moogie_character]
+	return standard_suit
+
+
 func build_courier_portrait(card: Button, courier: int) -> Texture2D:
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(86, 92)
@@ -1066,9 +1081,10 @@ func build_courier_portrait(card: Button, courier: int) -> Texture2D:
 	card.add_child(viewport)
 	var pose := Node3D.new()
 	viewport.add_child(pose)
-	var suit := standard_suit.duplicate() as Node3D
+	var suit := active_portrait_model().duplicate() as Node3D
 	pose.add_child(suit)
 	suit.show()
+	suit.rotation = Vector3.ZERO
 	var preview_paint := courier_paint.duplicate() as StandardMaterial3D
 	preview_paint.albedo_color = Color(courier_power(courier)[5])
 	for mesh in suit.find_children("*", "MeshInstance3D", true, false):
