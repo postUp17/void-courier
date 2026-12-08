@@ -653,6 +653,11 @@ func build_runner() -> void:
 	rounded(standard_suit, Vector3(0.55, 0.34, 0.28), Vector3(0, 1.08, -0.25), trim)
 	rounded(standard_suit, Vector3(0.49, 0.28, 0.26), Vector3(0, 1.09, -0.268), visor)
 	rounded(standard_suit, Vector3(0.58, 0.60, 0.29), Vector3(0, 0.58, 0.235), trim)
+	box(standard_suit, Vector3(0.32, 0.32, 0.095), Vector3(0, 0.59, 0.365), trim)
+	for vent in range(3):
+		box(standard_suit, Vector3(0.22, 0.019, 0.018), Vector3(0, 0.52 + vent * 0.045, 0.418), suit_seam)
+	for side in [-1, 1]:
+		rounded(standard_suit, Vector3(0.12, 0.115, 0.041), Vector3(side * 0.19, 0.72, -0.21), suit_seam)
 	for side in [-1, 1]:
 		rounded(standard_suit, Vector3(0.20, 0.43, 0.22), Vector3(side * 0.33, 0.60, 0), courier_paint)
 		rounded(standard_suit, Vector3(0.19, 0.15, 0.20), Vector3(side * 0.35, 0.42, -0.02), trim)
@@ -898,7 +903,8 @@ func build_hud() -> void:
 	var tip_style := StyleBoxFlat.new()
 	tip_style.bg_color = Color("#101831ed")
 	tip_style.set_corner_radius_all(12)
-	tutorial_label.add_theme_stylebox_override("normal", tip_style)
+	tutorial_label.add_theme_color_override("font_outline_color", Color("#10172e"))
+	tutorial_label.add_theme_constant_override("outline_size", 6)
 	tutorial_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 	level_banner = make_label("", 52, Color("#baf6ff"))
@@ -1148,7 +1154,7 @@ func build_start_screen(screen: Control) -> void:
 	menu_heading.add_theme_constant_override("line_spacing", -23)
 	content.add_child(menu_heading)
 
-	var controls := make_label("See how far you can run.\nA / D or ← / →   Steer     •     Space   Jump", 20, Color("#b2b9d3"))
+	var controls := make_label("See how far you can run.\nA / D or arrow keys   Steer     •     Space   Jump", 20, Color("#b2b9d3"))
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	content.add_child(controls)
 
@@ -1172,7 +1178,7 @@ func build_start_screen(screen: Control) -> void:
 
 	launch_button = Button.new()
 	var start := launch_button
-	start.text = "Play Game   →"
+	start.text = "Play Game"
 	start.custom_minimum_size = Vector2(220, 57)
 	start.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	start.add_theme_font_size_override("font_size", 24)
@@ -2634,7 +2640,7 @@ func update_hud() -> void:
 			level_banner.visible = true
 	elif level == 1:
 		if distance < 9.0:
-			tip = "← / → or A / D   Move around the tube"
+			tip = "Left / Right or A / D   Move around the tube"
 		elif distance < 18.0:
 			tip = "Move left or right now to dodge the holes ahead"
 		elif distance < 38.5:
@@ -2642,7 +2648,7 @@ func update_hud() -> void:
 		elif distance < 40.8:
 			tip = "Gap ahead   •   Get ready to jump"
 		elif distance < 42.0:
-			tip = "JUMP NOW   •   Space, ↑ or W"
+			tip = "JUMP NOW   •   Space, Up or W"
 		elif distance < 53.0:
 			tip = "Keep turning to run up the walls and onto the ceiling"
 		elif distance < 65.0:
@@ -2657,7 +2663,7 @@ func update_hud() -> void:
 		elif distance < 41.0:
 			tip = "Double crack ahead   •   Get ready to jump"
 		elif distance < 42.0:
-			tip = "JUMP NOW   •   Space, ↑ or W"
+			tip = "JUMP NOW   •   Space, Up or W"
 		elif stars_enabled and distance >= 53.8 and distance < 54.7:
 			tip = "JUMP NOW   •   Second break"
 		else:
