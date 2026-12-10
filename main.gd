@@ -24,6 +24,7 @@ const ROSTER_FILE := "user://couriers.cfg"
 const STARS_CODE := "I_LOVE_STAR_WARS"
 const WOODLAND_CODE := "I_LOVE_ZELDA"
 const ALIEN_CODE := "I_LOVE_BEN_10"
+const KIRBY_CODE := "I_LOVE_KIRBY"
 const MOOGIE_CODE := "I_LOVE_MOOGIE"
 const SPEED_COURIER := 1
 const KITE_COURIER := 2
@@ -1324,6 +1325,9 @@ func apply_theme_code(code: String) -> void:
 			set_visual_theme(VisualTheme.ALIEN)
 		MOOGIE_CODE:
 			set_visual_theme(VisualTheme.MOOGIE)
+		KIRBY_CODE:
+			moogie_character = Moogie.COMET_BUNNY
+			set_visual_theme(VisualTheme.MOOGIE)
 		_:
 			code_feedback.text = "Code not recognized."
 
@@ -1465,7 +1469,7 @@ func character_map_name(profile: int) -> String:
 		VisualTheme.STORYBOOK:
 			return ["Lantern Rooftops", "Bronze Colonnade", "Lost Archive"][character]
 		VisualTheme.MOOGIE:
-			return ["Berrybounce Burrow", "Bristleberry Bend"][character]
+			return ["Berrybounce Burrow", "Bristleberry Bend", "Comet Hollow"][character]
 	var courier_maps := ["Courier Tunnel", "Skateway Sprint", "Updraft Spires",
 		"Gravity Foundry", "Comet Chutes", "Driftglass Reach"]
 	if character < courier_maps.size():

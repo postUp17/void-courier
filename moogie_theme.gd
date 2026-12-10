@@ -2,7 +2,8 @@ extends "res://model_parts.gd"
 
 const TRACK := Color("#c56091")
 const INK := Color("#ffd8eb")
-const NAMES := ["Moogie", "Velvet Moogie"]
+const COMET_BUNNY := 2
+const NAMES := ["Moogie", "Velvet Moogie", "Comet Puff"]
 
 var models: Array[Node3D] = []
 var scenery: Node3D
@@ -13,7 +14,10 @@ func build(backdrop: Node3D) -> void:
 		var model := Node3D.new()
 		add_child(model)
 		models.append(model)
-		build_monster(model, variety == 1)
+		if variety == COMET_BUNNY:
+			build_comet_bunny(model)
+		else:
+			build_monster(model, variety == 1)
 	scenery = Node3D.new()
 	backdrop.add_child(scenery)
 	var dusk := paint(Color("#765285"))
@@ -60,6 +64,23 @@ func build_monster(model: Node3D, velvet: bool) -> void:
 	oval(model, Vector3(0.086, 0.091, 0.041), Vector3(0, 0.593, -0.426), gem)
 	var tail := oval(model, Vector3(0.25, 0.28, 0.32), Vector3(0, 0.355, 0.342), ear)
 	tail.rotation.x = -0.52
+
+
+func build_comet_bunny(model: Node3D) -> void:
+	var plush := paint(Color("#f48fb4"))
+	var boots := paint(Color("#c72647"))
+	var muzzle := paint(Color("#ffd9df"))
+	var ink := paint(Color("#422446"))
+	var freckles := paint(Color("#fff1bb"), true)
+	oval(model, Vector3(1.02, 0.98, 0.85), Vector3(0, 0.61, 0), plush)
+	oval(model, Vector3(0.41, 0.26, 0.18), Vector3(0, 0.51, -0.376), muzzle)
+	oval(model, Vector3(0.095, 0.032, 0.035), Vector3(0, 0.51, -0.464), ink)
+	for side in [-1, 1]:
+		oval(model, Vector3(0.086, 0.086, 0.05), Vector3(side * 0.17, 0.72, -0.388), ink)
+		oval(model, Vector3(0.25, 0.17, 0.32), Vector3(side * 0.22, 0.10, -0.055), boots)
+	for index in range(3):
+		oval(model, Vector3.ONE * 0.053, Vector3(0.13 + index * 0.079, 0.88 - index * 0.063, 0.33), freckles)
+	oval(model, Vector3(0.22, 0.23, 0.26), Vector3(0.0, 0.37, 0.40), plush)
 
 
 func show_monster(active: bool, selected: int) -> void:
